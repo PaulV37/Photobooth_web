@@ -103,19 +103,22 @@ dialog ul,dialog ol{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog
 #dots{text-align:center;font-size:32px;letter-spacing:12px;height:46px}#pmsg{text-align:center;min-height:26px;margin:0}
 #big .frame{margin:0 auto 16px;width:fit-content}#big img{max-height:58vh}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--pine);color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;z-index:9;max-width:92vw;text-align:center}
-#prt{display:none}@page{size:10cm 15cm;margin:0}@media print{body>*{display:none!important}body>#prt{display:block!important}#prt{width:100vw;height:100vh;object-fit:contain}}
+#pill{position:fixed;z-index:8;left:50%;top:14px;transform:translateX(-50%);background:var(--burg);color:var(--cream);border:2px solid var(--gold);border-radius:24px;padding:9px 18px;font-weight:600;font-size:16px;max-width:88vw;pointer-events:none}#klog{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;background:var(--cream);border-radius:10px;padding:10px;max-height:260px;overflow:auto;margin:0}#prt{display:none}@page{size:10cm 15cm;margin:0}@media print{body>*{display:none!important}body>#prt{display:block!important}#prt{width:100vw;height:100vh;object-fit:contain}}
 </style>
 <section id="opt" class="screen" hidden><div class="bar"><button class="btn sm" id="optX">Accueil</button><h2>Options</h2></div>
 <div class="card"><h3>Événement en cours</h3><label>Nom de l'événement<input id="evn" placeholder="Mariage de Julie et Marc"></label><label>Texte sur les photos<input id="evc" placeholder="Julie &amp; Marc"></label><p>Le texte apparaît sur les décors et sur l'écran d'accueil. S'il est vide, le nom de l'événement est utilisé.</p><div class="row"><button class="btn sm p" id="evs">Enregistrer</button><button class="btn sm" id="evw">Commencer un nouvel événement</button></div></div>
 <div class="card" id="arc"><h3>Tous les événements</h3><p>Les invités ne voient que les photos de l'événement en cours.</p><div id="evl"></div></div>
 <div class="card"><h3>Prise de vue</h3><b>Compte à rebours</b><div class="row" id="och" style="justify-content:start"></div><label class="sw"><input type="checkbox" id="mir">Garder l'effet miroir sur la photo finale</label><label class="sw"><input type="checkbox" id="awk">Empêcher la mise en veille de l'écran</label><button class="btn sm" id="fs">Plein écran</button></div>
+<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kcl">Copier le journal</button></div><p style="font-size:15px">Allumez l'imprimante, posez-la à côté et fermez l'app Kodak sur tous les appareils. À refaire après chaque rechargement du site.</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
 <div class="card"><h3>Code parent</h3><p>Il protège les Options et il est demandé à chaque suppression.</p><label>Nouveau code (4 chiffres)<input id="npin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn sm p" id="pins">Changer le code</button></div>
 <p style="max-width:720px;font-size:15px" id="sto">Les photos restent sur cet appareil, dans ce navigateur. Elles ne sont envoyées nulle part sans votre action.</p></section>
 <dialog id="pin"><h3 id="pt">Options : code parent</h3><div id="dots"></div><div id="pad"></div><p id="pmsg" role="status"></p><div class="row"><button class="btn sm" id="pinX">Annuler</button></div></dialog>
 <dialog id="ask"><h3 id="at"></h3><p id="ap"></p><div class="row"><button class="btn sm" id="an">Annuler</button><button class="btn sm d" id="ay">Confirmer</button></div></dialog>
 <dialog id="big"><div class="frame"><img id="bimg" alt="Photo agrandie"></div><div class="row"><button class="btn sm" id="bp" aria-label="Photo précédente">‹</button><button class="btn sm" data-act="print">Imprimer</button><button class="btn sm" data-act="send">Envoyer</button><button class="btn sm" data-act="save">Télécharger</button><button class="btn sm" id="bn" aria-label="Photo suivante">›</button><button class="btn sm d" id="bd">Supprimer</button><button class="btn sm p" id="bx">Fermer</button></div></dialog>
-<dialog id="ki"><h3>Imprimer cette photo</h3><p><b>Avec la Kodak (Bluetooth)</b></p><ol><li>Touchez « Envoyer », puis choisissez l'app Kodak si elle est proposée.</li><li>Sinon, touchez « Enregistrer l'image », puis ouvrez l'app Kodak et choisissez la photo.</li></ol><p style="font-size:15px">La Kodak n'apparaît pas dans la liste d'imprimantes de l'iPad : elle passe par son app.</p>
-<div class="row"><button class="btn sm p" data-act="send">Envoyer</button><button class="btn sm" id="air">Imprimante AirPrint (Wi-Fi)</button><button class="btn sm" id="kix">Fermer</button></div></dialog>
+<dialog id="ki"><h3>Imprimer sur la Kodak</h3><p>Safari et Chrome sur iPad bloquent le Bluetooth des sites. Pour imprimer d'un seul geste, ouvrez ce site dans <b>Bluefy</b>, un navigateur gratuit :</p><ol><li><a href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">Installez Bluefy</a> depuis l'App Store.</li><li>Ouvrez-y l'adresse de ce site.</li><li>Dans Options, touchez « Connecter la Kodak ».</li></ol><p style="font-size:15px">Sinon : « Envoyer », puis l'app Kodak.</p>
+<div class="row"><button class="btn sm p" id="cpu">Copier l'adresse du site</button><button class="btn sm" data-act="send">Envoyer</button><button class="btn sm" id="air">Imprimante AirPrint</button><button class="btn sm" id="kix">Fermer</button></div></dialog>
+<dialog id="kf"><h3>Le tirage n'est pas sorti</h3><p id="kfm"></p><p>La photo est enregistrée, rien n'est perdu.</p><div class="row"><button class="btn sm p" id="kfr">Réessayer</button><button class="btn sm" id="kfo">Autre imprimante</button><button class="btn sm" id="kfx">Fermer</button></div></dialog>
+<button id="pill" hidden></button>
 <dialog id="ph"><h3 id="pq"></h3><p id="pn" hidden>Ce navigateur n'a pas ouvert la fenêtre d'impression. Essayez avec Chrome.</p>
 <p><b>Aucune imprimante proposée ?</b> Vérifiez que :</p><ul><li>l'imprimante est allumée, avec du papier ;</li><li>elle est sur le même Wi-Fi que cet appareil ;</li><li>elle est ajoutée dans les réglages d'impression de l'appareil.</li></ul>
 <p><b>Imprimante Kodak en Bluetooth :</b> téléchargez la photo, puis imprimez-la depuis l'app Kodak.</p><p>La photo est enregistrée, rien n'est perdu.</p>
@@ -258,7 +261,68 @@ async function sysPrint(){
  await wait(2000);removeEventListener('beforeprint',f);
  if(apple&&ok)return;
  $('pq').textContent=ok?'Votre photo s\'imprime ?':'L\'impression ne s\'est pas ouverte ?';$('pn').hidden=ok||apple;$('ph').showModal()}
-const act={async print(){if(apple&&!$('ph').open){$('ki').showModal();return}await sysPrint()},
+
+/* ---------- Kodak Instant en Bluetooth : même protocole que l'app iPad ---------- */
+const KU=n=>`9877e0c${n}-a4d5-4860-a50b-ac10d83b6967`, KS=KU('b'), KTX=KU('c'), KRX=KU('d');
+const ble=!!navigator.bluetooth?.requestDevice;
+let kdev=null,kq=[],kbusy=false,klast=null,klines=[];
+const klog=t=>{klines.push(new Date().toLocaleTimeString('fr-FR')+'  '+t);klines=klines.slice(-120);$('klog').textContent=klines.join('\n');$('klog').scrollTop=1e6};
+const pill=t=>{$('pill').textContent=t||'';$('pill').hidden=!t};
+const kst=()=>{$('kst').textContent=!ble?'Ce navigateur bloque le Bluetooth. Sur iPad, ouvrez le site dans Bluefy. Sur Android ou ordinateur, dans Chrome.':kdev?`Imprimante choisie : ${kdev.name||'Kodak'}`:'Aucune imprimante choisie.';$('kco').disabled=$('kte').disabled=!ble};
+const limit=(p,ms,m)=>{let t;return Promise.race([p,new Promise((_,j)=>t=setTimeout(()=>j(new Error(m)),ms))]).finally(()=>clearTimeout(t))};
+const kpick=async()=>{if(!kdev){kdev=await navigator.bluetooth.requestDevice({filters:[{services:[KS]},{namePrefix:'Kodak'},{namePrefix:'KODAK'},{namePrefix:'kodak'}],optionalServices:[KS]});klog('Imprimante choisie : '+(kdev.name||'sans nom'));kst()}return kdev};
+const be=(n,k)=>Array.from({length:k},(_,i)=>(n>>>(8*(k-1-i)))&255);
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+async function kopen(){
+ const d=kdev;pill('Connexion à la Kodak…');
+ for(let i=0;;i++)try{
+  const g=await limit(d.gatt.connect(),20000,'L\'imprimante ne répond pas. Allumez-la, rapprochez-la et fermez l\'app Kodak.');
+  const sv=await limit(g.getPrimaryService(KS),15000,'Cette imprimante ne répond pas comme une Kodak Instant.');
+  const tx=await limit(sv.getCharacteristic(KTX),10000,'Canal d\'envoi introuvable.'),rx=await limit(sv.getCharacteristic(KRX),10000,'Canal de lecture introuvable.');
+  klog('Connectée à '+(d.name||'Kodak'));return{d,tx,rx}}
+ catch(e){klog('Connexion : '+e.message);try{d.gatt.disconnect()}catch{}if(i>=1)throw e;await wait(1500)}}
+async function kread(k,ms=5000){const v=await limit(k.rx.readValue(),ms,'L\'imprimante ne répond plus.');if(v.byteLength<12)return null;const b=new Uint8Array(16);b.set(new Uint8Array(v.buffer,v.byteOffset,Math.min(16,v.byteLength)));return b}
+async function kwrite(k,b){for(let i=0;;i++)try{return k.tx.writeValueWithoutResponse?await k.tx.writeValueWithoutResponse(b):await k.tx.writeValue(b)}catch(e){if(i>=6||!k.d.gatt.connected)throw new Error('La connexion avec l\'imprimante a été coupée.');await wait(120)}}
+const kpaper=b=>{let n=b[0]>10?b[0]-10:b[0];n=n===4?6:n===6?4:n;return({6:{w:1280,h:1280,r:[0,0,1280,1280]},3:{w:896,h:896,r:[4,4,878,878]},2:{w:640,h:1024,r:[7,0,625,1000],turn:true}})[n%10]||{w:1240,h:1864,r:[15,12,1209,1817]}};
+async function kjpeg(im,p){
+ const k=document.createElement('canvas');k.width=p.w;k.height=p.h;const c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,p.w,p.h);if(p.turn){c.translate(p.w,p.h);c.rotate(Math.PI)}
+ const fill=(x,y,w,h)=>{const q=Math.max(w/im.naturalWidth,h/im.naturalHeight),W=im.naturalWidth*q,H=im.naturalHeight*q;c.drawImage(im,x+(w-W)/2,y+(h-H)/2,W,H)};
+ fill(0,0,p.w,p.h);c.beginPath();c.rect(...p.r);c.clip();fill(...p.r);
+ let b;for(let q=.9;q>.38;q-=.05){b=await blob(k,q);if(b.size<=1048576)break}
+ const d=new Uint8Array(await b.arrayBuffer());if(d.length>=33792)return d;const e=new Uint8Array(33792);e.set(d);return e}
+const kerr=(a,b)=>new Error(`Le tirage n'est pas sorti : vérifiez le papier et la cartouche (codes ${a}/${b}).`);
+async function kprint(p){
+ const im=new Image(),u=URL.createObjectURL(p.blob);let k;
+ try{im.src=u;await im.decode();k=await kopen();
+  let b=await kread(k);if(!b)throw new Error('Réponse de l\'imprimante illisible.');klog('État : '+hex(b));
+  for(const t=Date.now();;){const T=b[6]<<8|b[7],hot=T>=55;if(b[1]!==1&&!hot)break;if(Date.now()-t>90000)throw new Error(hot?'Tête d\'impression trop chaude : patientez quelques minutes.':'L\'imprimante est occupée.');pill(b[1]===1?'Imprimante occupée, on patiente…':`Tête chaude (${T} °C), on patiente…`);await wait(2000);b=await kread(k)||b}
+  const g=kpaper(b),d=await kjpeg(im,g),n=d.length;klog(`Image : ${n} octets (${g.w}×${g.h})`);
+  await kwrite(k,new Uint8Array([...be(n,3),0,0,0,1,0,0,0]));await wait(200);
+  const CH=177;let i=0; // 182 octets au total : la taille sûre sur iPad
+  for(let o=0;o<n;o+=CH){const m=Math.min(CH,n-o),q=new Uint8Array(m+5);q.set([...be(o,3),...be(m,2)]);q.set(d.subarray(o,o+m),5);await kwrite(k,q);await wait(20);
+   if(++i%16===0){try{await kread(k,3000)}catch{}pill(`Envoi à la Kodak : ${Math.floor((o+m)*100/n)} %`)}}
+  klog('Image envoyée, l\'imprimante travaille…');pill('La Kodak imprime…');
+  let go1=false,last='';for(const t=Date.now();;){await wait(1000);const s=(Date.now()-t)/1000;
+   if(!k.d.gatt.connected)throw new Error(go1?'Connexion coupée pendant le tirage. Regardez si la photo sort avant de réessayer.':'La connexion avec l\'imprimante a été coupée.');
+   if(s>240)throw new Error('L\'imprimante ne répond plus.');
+   let b;try{b=await kread(k)}catch{continue}if(!b)continue;const h=hex(b);if(h!==last){last=h;klog('État : '+h)}
+   if(b[1]===1||b[2]===255){if(!go1)klog('L\'imprimante a accepté le tirage.');go1=true;continue}
+   if(b[3]===6)throw new Error('Batterie de l\'imprimante trop faible : branchez-la sur secteur.');
+   if(!go1){if(s>45)throw b[3]?kerr(b[2],b[3]):new Error('L\'imprimante n\'a pas démarré (papier ou cartouche ?).');continue}
+   if((b[2]===7||(b[2]===0&&b[11]&&b[10]>=b[11]))&&[0,7,10].includes(b[3])){klog(`TIRAGE IMPRIMÉ (${Math.round(s)} s)`);return}
+   throw kerr(b[2],b[3])}}
+ finally{URL.revokeObjectURL(u);try{k?.d.gatt.disconnect()}catch{}}}
+async function krun(){if(kbusy)return;kbusy=true;while(kq.length){const p=kq.shift();klast=p;try{await kprint(p);pill();toast('Votre tirage est sorti !')}catch(e){pill();klog('ÉCHEC : '+e.message);$('kfm').textContent=e.message;if(!$('kf').open)$('kf').showModal()}await wait(1500)}kbusy=false}
+async function kask(p){for(const d of['ph','ki','kf'])if($(d).open)$(d).close();
+ try{await kpick()}catch(e){klog('Choix : '+e.message);klast=p;$('kfm').textContent='Aucune imprimante choisie. Allumez la Kodak, posez-la à côté et fermez l\'app Kodak, puis réessayez.';$('kf').showModal();return}
+ kq.push(p);const n=kq.length-1+(kbusy?1:0);toast(n?`Votre tirage est dans la file (${n} avant lui).`:'Votre tirage part à l\'impression.');krun()}
+$('kfr').onclick=()=>kask(klast);$('kfo').onclick=()=>{$('kf').close();show('prt',klast.blob);sysPrint().catch(()=>toast('Impression indisponible.'))};$('kfx').onclick=()=>$('kf').close();
+$('kco').onclick=async()=>{if(kbusy)return toast('Un tirage est en cours.');kbusy=true;try{if(kdev){try{kdev.gatt.disconnect()}catch{}kdev=null}await kpick();const k=await kopen(),b=await kread(k);klog('État : '+(b?hex(b):'illisible'));k.d.gatt.disconnect();toast('Kodak connectée : prête à imprimer.')}catch(e){klog('ÉCHEC : '+e.message);toast(e.message)}pill();kbusy=false;kst();krun()};
+$('kte').onclick=async()=>{const L=mine();if(!L.length)return toast('Prenez d\'abord une photo : elle servira pour l\'essai.');await kask(L[0])};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Copie impossible : sélectionnez le texte à la main.')}};
+$('kcl').onclick=()=>copy(klines.join('\n'),'Journal copié');$('cpu').onclick=()=>copy(location.href,'Adresse copiée');
+
+const act={async print(p){if(ble)return kask(p);if(apple&&!$('ph').open){$('ki').showModal();return}await sysPrint()},
  async send(p){await navigator.share({files:[new File([p.blob],fname(p),{type:'image/jpeg'})],title:'Votre photo du Photobooth',text:'Voici votre photo prise au Photobooth '+caption()+' !'})},
  async save(p){if(hosted){const d=await window.claude.use('downloads');if(!d)return toast('Téléchargement indisponible ici.');await d.save({filename:fname(p),data:p.blob});return}const a=document.createElement('a'),u=URL.createObjectURL(p.blob);a.href=u;a.download=fname(p);a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)}};
 document.querySelectorAll('[data-act]').forEach(b=>{const k=b.dataset.act;if((k==='print'&&hosted)||(k==='send'&&!canSend))b.hidden=true;b.onclick=async()=>{try{await act[k](cur)}catch(e){if(e.name!=='AbortError')toast('Action annulée ou indisponible.')}}});
@@ -284,7 +348,7 @@ let askR=null;const ask=(t,p)=>new Promise(r=>{askR=r;$('at').textContent=t;$('a
 $('ay').onclick=()=>{askR?.(true);askR=null;$('ask').close()};$('an').onclick=()=>$('ask').close();$('ask').onclose=()=>{askR?.(false);askR=null};
 
 /* ---------- Options ---------- */
-function options(){const e=ev();$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
+function options(){const e=ev();kst();$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
  $('evl').replaceChildren(...[...events].sort((a,b)=>b.at-a.at).map(x=>{const n=photos.filter(p=>p.event===x.id).length,d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');d.className='ev';b.textContent=x.name;s.textContent=`${n} photo${n>1?'s':''} · ${x===e?'en cours':'archivé'}`;b.append(s);d.append(b);const add=(t,f,c='')=>{const q=document.createElement('button');q.className='btn sm '+c;q.textContent=t;q.onclick=f;d.append(q)};add('Voir',()=>gal(x.id));
  if(x!==e){add('Reprendre',()=>{set.ev=x.id;saveSet();options()});add('Supprimer',async()=>{if(await askPin('Code parent requis pour supprimer')&&await ask(`Supprimer « ${x.name} » ?`,`${n} photo${n>1?'s seront supprimées':' sera supprimée'}. Cette action est définitive.`)){try{for(const p of photos.filter(p=>p.event===x.id))await del('photos',p.id);photos=photos.filter(p=>p.event!==x.id);await del('events',x.id);events=events.filter(y=>y!==x)}catch{toast('Suppression impossible.')}options()}},'d')}return d}));go('opt')}
 $('goOpt').onclick=async()=>{if(await askPin('Options : code parent'))options()};$('optX').onclick=()=>go('home');
