@@ -17,3 +17,5 @@ Test en local : `python3 -m http.server 8000`, puis http://localhost:8000
 - Code des Options par défaut : 1234, à changer dans les Options. Il écarte les invités curieux ; ce n'est pas une vraie protection.
 - L'impression passe par la fenêtre d'impression de l'appareil (format 10 × 15), pas par le Bluetooth Kodak.
 - L'envoi par mail passe par le menu de partage de l'appareil.
+- Grand angle : le site utilise le dézoom ou la deuxième caméra avant, si le navigateur les propose. Sinon un message s'affiche.
+- Un site ne peut pas savoir si une imprimante est branchée : un message d'aide s'affiche après chaque impression.
