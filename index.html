@@ -109,7 +109,7 @@ dialog ul,dialog ol{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog
 <div class="card"><h3>Événement en cours</h3><label>Nom de l'événement<input id="evn" placeholder="Mariage de Julie et Marc"></label><label>Texte sur les photos<input id="evc" placeholder="Julie &amp; Marc"></label><p>Le texte apparaît sur les décors et sur l'écran d'accueil. S'il est vide, le nom de l'événement est utilisé.</p><div class="row"><button class="btn sm p" id="evs">Enregistrer</button><button class="btn sm" id="evw">Commencer un nouvel événement</button></div></div>
 <div class="card" id="arc"><h3>Tous les événements</h3><p>Les invités ne voient que les photos de l'événement en cours.</p><div id="evl"></div></div>
 <div class="card"><h3>Prise de vue</h3><b>Compte à rebours</b><div class="row" id="och" style="justify-content:start"></div><label class="sw"><input type="checkbox" id="mir">Garder l'effet miroir sur la photo finale</label><label class="sw"><input type="checkbox" id="awk">Empêcher la mise en veille de l'écran</label><button class="btn sm" id="fs">Plein écran</button></div>
-<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kcl">Copier le journal</button></div><p style="font-size:15px">Allumez l'imprimante, posez-la à côté et fermez l'app Kodak sur tous les appareils. À refaire après chaque rechargement du site.</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
+<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kcl">Copier le journal</button></div><p style="font-size:15px"><b>Liste vide ?</b> Fermez complètement l'app Kodak sur l'iPad et les téléphones, puis éteignez et rallumez l'imprimante. Dans la liste, choisissez le nom qui contient « Kodak ».</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
 <div class="card"><h3>Code parent</h3><p>Il protège les Options et il est demandé à chaque suppression.</p><label>Nouveau code (4 chiffres)<input id="npin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn sm p" id="pins">Changer le code</button></div>
 <p style="max-width:720px;font-size:15px" id="sto">Les photos restent sur cet appareil, dans ce navigateur. Elles ne sont envoyées nulle part sans votre action.</p></section>
 <dialog id="pin"><h3 id="pt">Options : code parent</h3><div id="dots"></div><div id="pad"></div><p id="pmsg" role="status"></p><div class="row"><button class="btn sm" id="pinX">Annuler</button></div></dialog>
@@ -273,12 +273,14 @@ async function sysPrint(){
 /* ---------- Kodak Instant en Bluetooth : même protocole que l'app iPad ---------- */
 const KU=n=>`9877e0c${n}-a4d5-4860-a50b-ac10d83b6967`, KS=KU('b'), KTX=KU('c'), KRX=KU('d');
 const ble=!!navigator.bluetooth?.requestDevice;
-let kdev=null,kq=[],kbusy=false,klast=null,klines=[];
+let kdev=null,kauto=false,kq=[],kbusy=false,klast=null,klines=[];
 const klog=t=>{klines.push(new Date().toLocaleTimeString('fr-FR')+'  '+t);klines=klines.slice(-120);$('klog').textContent=klines.join('\n');$('klog').scrollTop=1e6};
 const pill=t=>{$('pill').textContent=t||'';$('pill').hidden=!t};
 const kst=()=>{$('kst').textContent=!ble?'Ce navigateur bloque le Bluetooth. Sur iPad, ouvrez le site dans Bluefy. Sur Android ou ordinateur, dans Chrome.':kdev?`Imprimante choisie : ${kdev.name||'Kodak'}`:'Aucune imprimante choisie.';$('kco').disabled=$('kte').disabled=!ble};
 const limit=(p,ms,m)=>{let t;return Promise.race([p,new Promise((_,j)=>t=setTimeout(()=>j(new Error(m)),ms))]).finally(()=>clearTimeout(t))};
-const kpick=async()=>{if(!kdev){kdev=await navigator.bluetooth.requestDevice({filters:[{services:[KS]},{namePrefix:'Kodak'},{namePrefix:'KODAK'},{namePrefix:'kodak'}],optionalServices:[KS]});klog('Imprimante choisie : '+(kdev.name||'sans nom'));kst()}return kdev};
+/* Bluefy (iPad) : sans filtre, sinon la liste peut rester vide. */
+const kopts=apple?{acceptAllDevices:true,optionalServices:[KS]}:{filters:[{services:[KS]},{namePrefix:'Kodak'},{namePrefix:'KODAK'},{namePrefix:'kodak'}],optionalServices:[KS]};
+const kpick=async()=>{if(!kdev){kdev=await navigator.bluetooth.requestDevice(kopts);kauto=false;set.kodak=kdev.id;saveSet();klog('Imprimante choisie : '+(kdev.name||'sans nom'));kst()}return kdev};
 const be=(n,k)=>Array.from({length:k},(_,i)=>(n>>>(8*(k-1-i)))&255);
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
 async function kopen(){
@@ -288,7 +290,7 @@ async function kopen(){
   const sv=await limit(g.getPrimaryService(KS),15000,'Cette imprimante ne répond pas comme une Kodak Instant.');
   const tx=await limit(sv.getCharacteristic(KTX),10000,'Canal d\'envoi introuvable.'),rx=await limit(sv.getCharacteristic(KRX),10000,'Canal de lecture introuvable.');
   klog('Connectée à '+(d.name||'Kodak'));return{d,tx,rx}}
- catch(e){klog('Connexion : '+e.message);try{d.gatt.disconnect()}catch{}if(i>=1)throw e;await wait(1500)}}
+ catch(e){klog('Connexion : '+e.message);try{d.gatt.disconnect()}catch{}if(i>=1){if(kauto){kdev=null;kauto=false;kst()}throw e}await wait(1500)}}
 async function kread(k,ms=5000){const v=await limit(k.rx.readValue(),ms,'L\'imprimante ne répond plus.');if(v.byteLength<12)return null;const b=new Uint8Array(16);b.set(new Uint8Array(v.buffer,v.byteOffset,Math.min(16,v.byteLength)));return b}
 async function kwrite(k,b){for(let i=0;;i++)try{return k.tx.writeValueWithoutResponse?await k.tx.writeValueWithoutResponse(b):await k.tx.writeValue(b)}catch(e){if(i>=6||!k.d.gatt.connected)throw new Error('La connexion avec l\'imprimante a été coupée.');await wait(120)}}
 const kpaper=b=>{let n=b[0]>10?b[0]-10:b[0];n=n===4?6:n===6?4:n;return({6:{w:1280,h:1280,r:[0,0,1280,1280]},3:{w:896,h:896,r:[4,4,878,878]},2:{w:640,h:1024,r:[7,0,625,1000],turn:true}})[n%10]||{w:1240,h:1864,r:[15,12,1209,1817]}};
@@ -356,6 +358,8 @@ let askR=null;const ask=(t,p)=>new Promise(r=>{askR=r;$('at').textContent=t;$('a
 $('ay').onclick=()=>{askR?.(true);askR=null;$('ask').close()};$('an').onclick=()=>$('ask').close();$('ask').onclose=()=>{askR?.(false);askR=null};
 
 /* ---------- Options ---------- */
+/* Imprimante déjà autorisée : on la reprend sans repasser par la liste. */
+(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.()||[]).find(x=>x.id===set.kodak);if(d&&!kdev){kdev=d;kauto=true;klog('Imprimante reprise : '+(d.name||'Kodak'));kst()}}catch{}})();
 function options(){const e=ev();kst();$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
  $('evl').replaceChildren(...[...events].sort((a,b)=>b.at-a.at).map(x=>{const n=photos.filter(p=>p.event===x.id).length,d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');d.className='ev';b.textContent=x.name;s.textContent=`${n} photo${n>1?'s':''} · ${x===e?'en cours':'archivé'}`;b.append(s);d.append(b);const add=(t,f,c='')=>{const q=document.createElement('button');q.className='btn sm '+c;q.textContent=t;q.onclick=f;d.append(q)};add('Voir',()=>gal(x.id));
  if(x!==e){add('Reprendre',()=>{set.ev=x.id;saveSet();options()});add('Supprimer',async()=>{if(await askPin('Code parent requis pour supprimer')&&await ask(`Supprimer « ${x.name} » ?`,`${n} photo${n>1?'s seront supprimées':' sera supprimée'}. Cette action est définitive.`)){try{for(const p of photos.filter(p=>p.event===x.id))await del('photos',p.id);photos=photos.filter(p=>p.event!==x.id);await del('events',x.id);events=events.filter(y=>y!==x)}catch{toast('Suppression impossible.')}options()}},'d')}return d}));go('opt')}
