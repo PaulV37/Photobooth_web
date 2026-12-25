@@ -98,8 +98,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .card h3{margin:0;font-size:22px;color:var(--burg)}.card p{margin:0;font-size:16px}.card label{display:grid;gap:6px;font-weight:600}.card label.sw{display:flex;align-items:center;gap:12px;font-weight:400;min-height:44px}
 .card input:not([type=checkbox]){width:100%;min-height:48px;padding:8px 12px;border:1.5px solid #c9a25e99;border-radius:12px;font-size:17px;background:#fff;font-weight:400}.sw input{width:24px;height:24px;accent-color:var(--burg)}
 .ev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #c9a25e55;padding-top:12px}.ev b{flex:1 1 160px}.ev small{font-weight:400;display:block}
-dialog{border:0;border-radius:22px;padding:24px;background:var(--cream);color:var(--cocoa);max-width:min(94vw,520px);max-height:94vh;box-shadow:0 20px 60px #0007}dialog::backdrop{background:#1a1210b0}
-dialog ul{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog h3{margin:0 0 12px;font-size:23px;color:var(--burg);text-align:center}#pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}#pad button{height:76px;border-radius:50%;background:#fff;border:1.5px solid var(--gold);font-size:28px}
+dialog{overflow:auto;border:0;border-radius:22px;padding:24px;background:var(--cream);color:var(--cocoa);max-width:min(94vw,520px);max-height:94vh;box-shadow:0 20px 60px #0007}dialog::backdrop{background:#1a1210b0}
+dialog ul,dialog ol{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog h3{margin:0 0 12px;font-size:23px;color:var(--burg);text-align:center}#pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}#pad button{height:76px;border-radius:50%;background:#fff;border:1.5px solid var(--gold);font-size:28px}
 #dots{text-align:center;font-size:32px;letter-spacing:12px;height:46px}#pmsg{text-align:center;min-height:26px;margin:0}
 #big .frame{margin:0 auto 16px;width:fit-content}#big img{max-height:58vh}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--pine);color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;z-index:9;max-width:92vw;text-align:center}
@@ -114,6 +114,8 @@ dialog ul{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog h3{margin
 <dialog id="pin"><h3 id="pt">Options : code parent</h3><div id="dots"></div><div id="pad"></div><p id="pmsg" role="status"></p><div class="row"><button class="btn sm" id="pinX">Annuler</button></div></dialog>
 <dialog id="ask"><h3 id="at"></h3><p id="ap"></p><div class="row"><button class="btn sm" id="an">Annuler</button><button class="btn sm d" id="ay">Confirmer</button></div></dialog>
 <dialog id="big"><div class="frame"><img id="bimg" alt="Photo agrandie"></div><div class="row"><button class="btn sm" id="bp" aria-label="Photo précédente">‹</button><button class="btn sm" data-act="print">Imprimer</button><button class="btn sm" data-act="send">Envoyer</button><button class="btn sm" data-act="save">Télécharger</button><button class="btn sm" id="bn" aria-label="Photo suivante">›</button><button class="btn sm d" id="bd">Supprimer</button><button class="btn sm p" id="bx">Fermer</button></div></dialog>
+<dialog id="ki"><h3>Imprimer cette photo</h3><p><b>Avec la Kodak (Bluetooth)</b></p><ol><li>Touchez « Envoyer », puis choisissez l'app Kodak si elle est proposée.</li><li>Sinon, touchez « Enregistrer l'image », puis ouvrez l'app Kodak et choisissez la photo.</li></ol><p style="font-size:15px">La Kodak n'apparaît pas dans la liste d'imprimantes de l'iPad : elle passe par son app.</p>
+<div class="row"><button class="btn sm p" data-act="send">Envoyer</button><button class="btn sm" id="air">Imprimante AirPrint (Wi-Fi)</button><button class="btn sm" id="kix">Fermer</button></div></dialog>
 <dialog id="ph"><h3 id="pq"></h3><p id="pn" hidden>Ce navigateur n'a pas ouvert la fenêtre d'impression. Essayez avec Chrome.</p>
 <p><b>Aucune imprimante proposée ?</b> Vérifiez que :</p><ul><li>l'imprimante est allumée, avec du papier ;</li><li>elle est sur le même Wi-Fi que cet appareil ;</li><li>elle est ajoutée dans les réglages d'impression de l'appareil.</li></ul>
 <p><b>Imprimante Kodak en Bluetooth :</b> téléchargez la photo, puis imprimez-la depuis l'app Kodak.</p><p>La photo est enregistrée, rien n'est perdu.</p>
@@ -233,7 +235,7 @@ async function shoot(){
  try{const k=compose(v,v.videoWidth,v.videoHeight,set.mirror);await review(k);await wait(120);if(my===job)go('rev')}catch(e){toast('La photo n\'a pas pu être prise : '+e.message)}
  $('flash').className='';busy=false}
 async function review(k){const t=document.createElement('canvas');t.width=400;t.height=600;t.getContext('2d').drawImage(k,0,0,400,600);cur={id:uid(),at:Date.now(),filter:fl.id,event:ev().id,blob:await blob(k),thumb:await blob(t,.85)};show('rimg',cur.blob)}
-const show=(id,b)=>{const el=$(id);if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(b)};
+const show=(id,b)=>{const el=$(id);if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(b);if(id==='simg'||id==='bimg')show('prt',b)};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();await review(compose(im,im.naturalWidth,im.naturalHeight,false));go('rev')}catch{toast('Cette image n\'a pas pu être lue.')}URL.revokeObjectURL(im.src)};
 $('file').parentNode.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 const choices=(id,cb)=>{$(id).innerHTML=[0,3,5,10].map(n=>`<button class="ch" data-n="${n}" aria-pressed="${n===set.count}">${n?n+' s':'Aucun'}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('.ch');if(b){set.count=+b.dataset.n;saveSet();cb()}}};
@@ -242,14 +244,21 @@ $('tmr').onclick=()=>{$('time').hidden=!$('time').hidden};
 $('wide').onclick=()=>{if(!busy&&!opening){set.wide=!set.wide;saveSet();startCam()}};
 $('goCam').onclick=$('again').onclick=$('retry').onclick=startCam;$('camX').onclick=$('msgX').onclick=()=>go('home');
 $('keep').onclick=async()=>{$('keep').disabled=true;try{await put('photos',cur);photos.push(cur);show('simg',cur.blob);go('share');navigator.storage?.persist?.()}catch{toast('Enregistrement impossible : la mémoire du navigateur est peut-être pleine.')}$('keep').disabled=false};
-$('pok').onclick=()=>$('ph').close();$('fin').onclick=()=>go('done');$('done').onclick=()=>go('home');
+$('air').onclick=()=>sysPrint().catch(()=>toast('Impression indisponible.'));$('kix').onclick=()=>$('ki').close();$('pok').onclick=()=>$('ph').close();$('fin').onclick=()=>go('done');$('done').onclick=()=>go('home');
 
 /* ---------- Imprimer, envoyer, télécharger ---------- */
 const fname=p=>{const d=new Date(p.at),z=n=>String(n).padStart(2,'0');return `photobooth-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}-${z(d.getSeconds())}.jpg`};
 const canSend=(()=>{try{return !hosted&&navigator.canShare?.({files:[new File(['x'],'a.jpg',{type:'image/jpeg'})]})}catch{return false}})();
-const act={async print(p){$('ph').open&&$('ph').close();show('prt',p.blob);await $('prt').decode();let ok=false;const f=()=>ok=true;addEventListener('beforeprint',f,{once:true});
-  try{window.print()}catch{}await wait(900);removeEventListener('beforeprint',f);
-  $('pq').textContent=ok?'Votre photo s\'imprime ?':'L\'impression ne s\'est pas ouverte';$('pn').hidden=ok;$('ph').showModal()},
+const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+/* window.print() doit partir dans le geste même : l'image est déjà prête dans #prt. */
+async function sysPrint(){
+ for(const d of['ph','ki'])if($(d).open)$(d).close();
+ if(!$('prt').complete)await $('prt').decode();
+ let ok=false;const f=()=>ok=true;addEventListener('beforeprint',f,{once:true});try{window.print()}catch{}
+ await wait(2000);removeEventListener('beforeprint',f);
+ if(apple&&ok)return;
+ $('pq').textContent=ok?'Votre photo s\'imprime ?':'L\'impression ne s\'est pas ouverte ?';$('pn').hidden=ok||apple;$('ph').showModal()}
+const act={async print(){if(apple&&!$('ph').open){$('ki').showModal();return}await sysPrint()},
  async send(p){await navigator.share({files:[new File([p.blob],fname(p),{type:'image/jpeg'})],title:'Votre photo du Photobooth',text:'Voici votre photo prise au Photobooth '+caption()+' !'})},
  async save(p){if(hosted){const d=await window.claude.use('downloads');if(!d)return toast('Téléchargement indisponible ici.');await d.save({filename:fname(p),data:p.blob});return}const a=document.createElement('a'),u=URL.createObjectURL(p.blob);a.href=u;a.download=fname(p);a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)}};
 document.querySelectorAll('[data-act]').forEach(b=>{const k=b.dataset.act;if((k==='print'&&hosted)||(k==='send'&&!canSend))b.hidden=true;b.onclick=async()=>{try{await act[k](cur)}catch(e){if(e.name!=='AbortError')toast('Action annulée ou indisponible.')}}});
