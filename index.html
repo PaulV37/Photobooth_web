@@ -194,13 +194,20 @@ const blob=(k,q=.92)=>new Promise((r,j)=>k.toBlob(b=>b?r(b):j(new Error('image v
 
 /* ---------- Navigation ---------- */
 const S=['home','cam','rev','share','done','gal','opt'];let doneT,urls=[];
-const go=n=>{S.forEach(i=>$(i).hidden=i!==n);scrollTo(0,0);if(n!=='cam')stopCam();clearTimeout(doneT);if(n==='home')home();if(n==='done')doneT=setTimeout(()=>go('home'),8000)};
+const go=n=>{S.forEach(i=>$(i).hidden=i!==n);scrollTo(0,0);if(n!=='cam')pauseCam();clearTimeout(doneT);if(n==='home')home();if(n==='done')doneT=setTimeout(()=>go('home'),8000)};
 const home=()=>{$('cap').textContent=caption();const n=mine().length;$('count').textContent=n+(n>1?' souvenirs':' souvenir')};
 
 /* ---------- Caméra ---------- */
 let stream=null,busy=false,job=0,opening=false;
 const stopTracks=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null};
 const stopCam=()=>{job++;stopTracks();$('vid').srcObject=null;$('cd').hidden=true;busy=opening=false};
+/* Entre deux photos la caméra est mise en pause, pas fermée : la rouvrir redemanderait l'autorisation. */
+let streamWide=false;
+const live=()=>stream?.getVideoTracks()[0]?.readyState==='live';
+const pauseCam=()=>{job++;$('cd').hidden=true;busy=opening=false;if(live())stream.getVideoTracks()[0].enabled=false;else{stopTracks();$('vid').srcObject=null}};
+async function resumeCam(){
+ const my=++job,t=stream.getVideoTracks()[0];busy=opening=false;$('cd').hidden=$('msg').hidden=$('time').hidden=true;go2cam();wideUi();t.enabled=true;$('vid').play().catch(()=>{});
+ await wait(2500);if(my===job&&!busy&&!$('cam').hidden&&!document.hidden&&(t.readyState!=='live'||t.muted))startCam(true)}
 const camMsg=t=>{$('mt').textContent=t;$('msg').hidden=false};
 const wideUi=()=>$('wide').setAttribute('aria-pressed',set.wide);
 const size={width:{ideal:1920},height:{ideal:1440}}, NORMAL={facingMode:'user',...size};
@@ -215,13 +222,14 @@ async function goWide(my){
  stopTracks(); // Android n'ouvre qu'une caméra à la fois
  for(const d of L){try{const s=await grab({deviceId:{exact:d.deviceId},...size});if(my!==job){s.getTracks().forEach(t=>t.stop());return false}stream=s;return true}catch{}}
  const s=await grab(NORMAL);if(my!==job)s.getTracks().forEach(t=>t.stop());else stream=s;return false}
-async function startCam(){
+async function startCam(force){
+ if(force!==true&&live()&&streamWide===set.wide)return resumeCam();
  stopCam();const my=job;opening=true;$('msg').hidden=true;$('time').hidden=true;go2cam();wideUi();
  if(!navigator.mediaDevices?.getUserMedia){opening=false;return camMsg('La caméra en direct n\'est pas disponible ici. Vous pouvez quand même prendre une photo avec le bouton ci-dessous.')}
  try{const s=await grab(set.wide?{...NORMAL,zoom:true}:NORMAL);
   if(my!==job)return s.getTracks().forEach(t=>t.stop());stream=s;
   if(set.wide&&!await goWide(my)){if(my!==job)return;set.wide=false;saveSet();wideUi();toast('Cet appareil ne donne pas accès au grand angle dans le navigateur.')}
-  if(my!==job)return;$('vid').srcObject=stream;$('vid').classList.add('mir');await $('vid').play().catch(()=>{})}
+  if(my!==job)return;streamWide=set.wide;$('vid').srcObject=stream;$('vid').classList.add('mir');await $('vid').play().catch(()=>{})}
  catch(e){if(my!==job)return;camMsg(e.name==='NotFoundError'?'Aucune caméra trouvée sur cet appareil.':e.name==='NotReadableError'?'La caméra est déjà utilisée par une autre application.':'La caméra en direct n\'est pas autorisée ici. Autorisez-la dans le navigateur, ou utilisez le bouton « Prendre ou choisir une photo ».')}
  finally{if(my===job)opening=false}}
 const go2cam=()=>{S.forEach(i=>$(i).hidden=i!=='cam');drawOv();timerUi();requestAnimationFrame(()=>centre(false))};
@@ -358,7 +366,7 @@ $('mir').onchange=e=>{set.mirror=e.target.checked;saveSet()};$('awk').onchange=e
 $('fs').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Plein écran indisponible ici.'));else toast('Sur iPhone : Partager, puis « Sur l\'écran d\'accueil ».')};
 $('pins').onclick=()=>{const v=$('npin').value;if(!/^\d{4}$/.test(v))return toast('Le code doit contenir exactement 4 chiffres.');set.pin=v;saveSet();$('npin').value='';toast('Nouveau code enregistré.')};
 let lock=null;const wake=async()=>{try{if(set.awake&&!document.hidden)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}};
-document.addEventListener('visibilitychange',()=>{wake();if(!$('cam').hidden){if(document.hidden)stopCam();else if($('msg').hidden)startCam()}});
+document.addEventListener('visibilitychange',()=>{wake();if(!$('cam').hidden){if(document.hidden)pauseCam();else if($('msg').hidden)startCam()}});
 
 (async()=>{db=await openDb();photos=await tx('photos','readonly',s=>s.getAll())||[];events=await tx('events','readonly',s=>s.getAll())||[];
  if(!events.length){const e={id:uid(),name:'Valadon',caption:'',at:Date.now()};events=[e];await put('events',e).catch(()=>{})}
