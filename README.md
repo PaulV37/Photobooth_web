@@ -1,0 +1,19 @@
+# Photobooth – version web
+
+Version navigateur de l'app iPad « Photobooth Valadon ». Aucun serveur, aucune installation : ce sont des fichiers statiques.
+
+- `index.html` : tout le site (écrans, filtres, décors, galerie, options)
+- `icon.png`, `manifest.webmanifest` : icône et ajout à l'écran d'accueil
+
+## Mise en ligne
+
+La caméra ne fonctionne qu'en HTTPS (ou sur `localhost`). Avec GitHub Pages : Settings > Pages > Deploy from a branch > `main` / root.
+
+Test en local : `python3 -m http.server 8000`, puis http://localhost:8000
+
+## À savoir
+
+- Les photos restent dans le navigateur de l'appareil (IndexedDB). Effacer les données du site les supprime.
+- Code des Options par défaut : 1234, à changer dans les Options. Il écarte les invités curieux ; ce n'est pas une vraie protection.
+- L'impression passe par la fenêtre d'impression de l'appareil (format 10 × 15), pas par le Bluetooth Kodak.
+- L'envoi par mail passe par le menu de partage de l'appareil.
