@@ -109,7 +109,7 @@ dialog ul,dialog ol{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog
 <div class="card"><h3>Événement en cours</h3><label>Nom de l'événement<input id="evn" placeholder="Mariage de Julie et Marc"></label><label>Texte sur les photos<input id="evc" placeholder="Julie &amp; Marc"></label><p>Le texte apparaît sur les décors et sur l'écran d'accueil. S'il est vide, le nom de l'événement est utilisé.</p><div class="row"><button class="btn sm p" id="evs">Enregistrer</button><button class="btn sm" id="evw">Commencer un nouvel événement</button></div></div>
 <div class="card" id="arc"><h3>Tous les événements</h3><p>Les invités ne voient que les photos de l'événement en cours.</p><div id="evl"></div></div>
 <div class="card"><h3>Prise de vue</h3><b>Compte à rebours</b><div class="row" id="och" style="justify-content:start"></div><label class="sw"><input type="checkbox" id="mir">Garder l'effet miroir sur la photo finale</label><label class="sw"><input type="checkbox" id="awk">Empêcher la mise en veille de l'écran</label><button class="btn sm" id="fs">Plein écran</button></div>
-<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kcl">Copier le journal</button></div><b>Correction du tirage</b><div class="row" id="ton" style="justify-content:start"></div><p style="font-size:15px">Éclaircit et rend plus net le papier. La photo enregistrée ne change pas.</p><p style="font-size:15px" id="cres"></p><p style="font-size:15px"><b>Liste vide ?</b> Fermez complètement l'app Kodak sur l'iPad et les téléphones, puis éteignez et rallumez l'imprimante. Dans la liste, choisissez le nom qui contient « Kodak ».</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
+<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kse" disabled>Voir l'image envoyée</button><button class="btn sm" id="kcl">Copier le journal</button></div><b>Correction du tirage</b><div class="row" id="ton" style="justify-content:start"></div><p style="font-size:15px">Éclaircit et rend plus net le papier. La photo enregistrée ne change pas.</p><p style="font-size:15px" id="cres"></p><p style="font-size:15px"><b>Liste vide ?</b> Fermez complètement l'app Kodak sur l'iPad et les téléphones, puis éteignez et rallumez l'imprimante. Dans la liste, choisissez le nom qui contient « Kodak ».</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
 <div class="card"><h3>Code parent</h3><p>Il protège les Options et il est demandé à chaque suppression.</p><label>Nouveau code (4 chiffres)<input id="npin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn sm p" id="pins">Changer le code</button></div>
 <p style="max-width:720px;font-size:15px" id="sto">Les photos restent sur cet appareil, dans ce navigateur. Elles ne sont envoyées nulle part sans votre action.</p></section>
 <dialog id="pin"><h3 id="pt">Options : code parent</h3><div id="dots"></div><div id="pad"></div><p id="pmsg" role="status"></p><div class="row"><button class="btn sm" id="pinX">Annuler</button></div></dialog>
@@ -151,7 +151,7 @@ const FONT={script:'"Snell Roundhand","Pinyon Script",cursive',sans:'-apple-syst
 const vg=(c,y0,y1,a,b)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
 const at=(c,x,y,f,rot=0,s=1)=>{c.save();c.translate(x,y);c.rotate(rot*Math.PI/180);c.scale(s,s);f();c.restore()};
 const box=(c,m,w,col,r)=>{c.beginPath();c.roundRect(m+w/2,m+w/2,W-2*m-w,H-2*m-w,Math.max(r-w/2,0));c.lineWidth=w;c.strokeStyle=col;c.stroke()};
-const sh=(c,col,b,y=0)=>{c.shadowColor=col;c.shadowBlur=b*2;c.shadowOffsetY=y};
+let SQ=1;const sh=(c,col,b,y=0)=>{c.shadowColor=col;c.shadowBlur=b*2*SQ;c.shadowOffsetY=y*SQ};
 const poly=(c,n,R,r)=>{c.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,k=i%2?r:R;c.lineTo(Math.cos(a)*k,Math.sin(a)*k)}c.closePath()};
 const star=(c,x,y,s,col)=>at(c,x,y,()=>{poly(c,5,s/2,s/4.6);c.fillStyle=col;c.fill()});
 const disc=(c,x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()};
@@ -186,11 +186,13 @@ const filters=[{id:'normal',n:'Normal',i:I.normal,s:''},{id:'noel',n:'Joyeux No�
 let fl=filters[0];
 const drawOv=()=>{const c=$('ov').getContext('2d');c.clearRect(0,0,W,H);c.save();fl.d?.(c,new Date());c.restore();$('vid').classList.toggle('bw',!!fl.bw)};
 
+/* La photo est gardée plus grande que le papier (1800 × 2700) : le tirage n'est qu'une seule réduction, jamais un agrandissement. */
+const Q=1.5;
 function compose(src,sw,sh_,mirror){
- const k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d',{willReadFrequently:!!fl.bw}),s=Math.max(W/sw,H/sh_),w=sw*s,h=sh_*s;
- c.imageSmoothingQuality='high';c.save();c.fillStyle='#000';c.fillRect(0,0,W,H);if(mirror){c.translate(W,0);c.scale(-1,1)}c.drawImage(src,(W-w)/2,(H-h)/2,w,h);c.restore();
- if(fl.bw){const d=c.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const v=((a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722)-128)*1.12+128;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,0,0)}
- c.save();fl.d?.(c,new Date());c.restore();return k}
+ const k=document.createElement('canvas'),PW=W*Q,PH=H*Q;k.width=PW;k.height=PH;const c=k.getContext('2d',{willReadFrequently:!!fl.bw}),s=Math.max(PW/sw,PH/sh_),w=sw*s,h=sh_*s;
+ c.imageSmoothingQuality='high';c.save();c.fillStyle='#000';c.fillRect(0,0,PW,PH);if(mirror){c.translate(PW,0);c.scale(-1,1)}c.drawImage(src,(PW-w)/2,(PH-h)/2,w,h);c.restore();
+ if(fl.bw){const d=c.getImageData(0,0,PW,PH),a=d.data;for(let i=0;i<a.length;i+=4){const v=((a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722)-128)*1.12+128;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,0,0)}
+ c.save();c.scale(Q,Q);SQ=Q;try{fl.d?.(c,new Date())}finally{SQ=1}c.restore();return k}
 const blob=(k,q=.92)=>new Promise((r,j)=>k.toBlob(b=>b?r(b):j(new Error('image vide')),'image/jpeg',q));
 
 /* ---------- Navigation ---------- */
@@ -246,7 +248,7 @@ async function shoot(){
  $('cd').hidden=true;$('flash').className='on';
  try{set.cam=[v.videoWidth,v.videoHeight];saveSet();const k=compose(v,v.videoWidth,v.videoHeight,set.mirror);await review(k);await wait(120);if(my===job)go('rev')}catch(e){toast('La photo n\'a pas pu être prise : '+e.message)}
  $('flash').className='';busy=false}
-async function review(k){const t=document.createElement('canvas');t.width=400;t.height=600;t.getContext('2d').drawImage(k,0,0,400,600);cur={id:uid(),at:Date.now(),filter:fl.id,event:ev().id,blob:await blob(k),thumb:await blob(t,.85)};show('rimg',cur.blob)}
+async function review(k){const t=document.createElement('canvas');t.width=400;t.height=600;const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(k,0,0,400,600);cur={id:uid(),at:Date.now(),filter:fl.id,event:ev().id,blob:await blob(k,.96),thumb:await blob(t,.85)};show('rimg',cur.blob)}
 const show=(id,b)=>{const el=$(id);if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(b);if(id==='simg'||id==='bimg')show('prt',b)};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.src=URL.createObjectURL(f);try{await im.decode();await review(compose(im,im.naturalWidth,im.naturalHeight,false));go('rev')}catch{toast('Cette image n\'a pas pu être lue.')}URL.revokeObjectURL(im.src)};
 $('file').parentNode.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
@@ -274,7 +276,7 @@ async function sysPrint(){
 /* ---------- Kodak Instant en Bluetooth : même protocole que l'app iPad ---------- */
 const KU=n=>`9877e0c${n}-a4d5-4860-a50b-ac10d83b6967`, KS=KU('b'), KTX=KU('c'), KRX=KU('d');
 const ble=!!navigator.bluetooth?.requestDevice;
-let kdev=null,kauto=false,kq=[],kbusy=false,klast=null,klines=[];
+let ksent=null,kdev=null,kauto=false,kq=[],kbusy=false,klast=null,klines=[];
 const klog=t=>{klines.push(new Date().toLocaleTimeString('fr-FR')+'  '+t);klines=klines.slice(-120);$('klog').textContent=klines.join('\n');$('klog').scrollTop=1e6};
 const pill=t=>{$('pill').textContent=t||'';$('pill').hidden=!t};
 const kst=()=>{$('kst').textContent=!ble?'Ce navigateur bloque le Bluetooth. Sur iPad, ouvrez le site dans Bluefy. Sur Android ou ordinateur, dans Chrome.':kdev?`Imprimante choisie : ${kdev.name||'Kodak'}`:'Aucune imprimante choisie.';$('kco').disabled=$('kte').disabled=!ble};
@@ -307,14 +309,14 @@ function forPaper(c,w,h){
  c.putImageData(D,0,0)}
 async function kjpeg(im,p){
  const k=document.createElement('canvas');k.width=p.w;k.height=p.h;const c=k.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.fillStyle='#fff';c.fillRect(0,0,p.w,p.h);if(p.turn){c.translate(p.w,p.h);c.rotate(Math.PI)}
- const fill=(x,y,w,h)=>{const q=Math.max(w/im.naturalWidth,h/im.naturalHeight),W=im.naturalWidth*q,H=im.naturalHeight*q;c.drawImage(im,x+(w-W)/2,y+(h-H)/2,W,H)};
- fill(0,0,p.w,p.h);c.beginPath();c.rect(...p.r);c.clip();fill(...p.r);forPaper(c,p.w,p.h);
- let b;for(let q=.9;q>.38;q-=.05){b=await blob(k,q);if(b.size<=1048576)break}
+ const fill=(x,y,w,h)=>{const q=Math.max(w/im.width,h/im.height),W=im.width*q,H=im.height*q;c.drawImage(im,x+(w-W)/2,y+(h-H)/2,W,H)};
+ fill(...p.r);forPaper(c,p.w,p.h);
+ let b,q=.97;for(;;q-=.03){b=await blob(k,q);if(b.size<=1048576||q<.45)break}ksent=b;klog(`Compression : qualité ${Math.round(q*100)} %, photo d'origine ${im.width}×${im.height}`);$('kse').disabled=false;
  const d=new Uint8Array(await b.arrayBuffer());if(d.length>=33792)return d;const e=new Uint8Array(33792);e.set(d);return e}
 const kerr=(a,b)=>new Error(`Le tirage n'est pas sorti : vérifiez le papier et la cartouche (codes ${a}/${b}).`);
 async function kprint(p){
- const im=new Image(),u=URL.createObjectURL(p.blob);let k;
- try{im.src=u;await im.decode();k=await kopen();
+ let k,im,u;
+ try{try{im=await createImageBitmap(p.blob)}catch{im=new Image();u=URL.createObjectURL(p.blob);im.src=u;await im.decode()}k=await kopen();
   let b=await kread(k);if(!b)throw new Error('Réponse de l\'imprimante illisible.');klog('État : '+hex(b));
   for(const t=Date.now();;){const T=b[6]<<8|b[7],hot=T>=55;if(b[1]!==1&&!hot)break;if(Date.now()-t>90000)throw new Error(hot?'Tête d\'impression trop chaude : patientez quelques minutes.':'L\'imprimante est occupée.');pill(b[1]===1?'Imprimante occupée, on patiente…':`Tête chaude (${T} °C), on patiente…`);await wait(2000);b=await kread(k)||b}
   const g=kpaper(b),d=await kjpeg(im,g),n=d.length;klog(`Image : ${n} octets (${g.w}×${g.h})`);
@@ -332,7 +334,7 @@ async function kprint(p){
    if(!go1){if(s>45)throw b[3]?kerr(b[2],b[3]):new Error('L\'imprimante n\'a pas démarré (papier ou cartouche ?).');continue}
    if((b[2]===7||(b[2]===0&&b[11]&&b[10]>=b[11]))&&[0,7,10].includes(b[3])){klog(`TIRAGE IMPRIMÉ (${Math.round(s)} s)`);return}
    throw kerr(b[2],b[3])}}
- finally{URL.revokeObjectURL(u);try{k?.d.gatt.disconnect()}catch{}}}
+ finally{if(u)URL.revokeObjectURL(u);im?.close?.();try{k?.d.gatt.disconnect()}catch{}}}
 async function krun(){if(kbusy)return;kbusy=true;while(kq.length){const p=kq.shift();klast=p;try{await kprint(p);pill();toast('Votre tirage est sorti !')}catch(e){pill();klog('ÉCHEC : '+e.message);$('kfm').textContent=e.message;if(!$('kf').open)$('kf').showModal()}await wait(1500)}kbusy=false}
 async function kask(p){for(const d of['ph','ki','kf'])if($(d).open)$(d).close();
  try{await kpick()}catch(e){klog('Choix : '+e.message);klast=p;$('kfm').textContent='Aucune imprimante choisie. Allumez la Kodak, posez-la à côté et fermez l\'app Kodak, puis réessayez.';$('kf').showModal();return}
@@ -341,7 +343,7 @@ $('kfr').onclick=()=>kask(klast);$('kfo').onclick=()=>{$('kf').close();show('prt
 $('kco').onclick=async()=>{if(kbusy)return toast('Un tirage est en cours.');kbusy=true;try{if(kdev){try{kdev.gatt.disconnect()}catch{}kdev=null}await kpick();const k=await kopen(),b=await kread(k);klog('État : '+(b?hex(b):'illisible'));k.d.gatt.disconnect();toast('Kodak connectée : prête à imprimer.')}catch(e){klog('ÉCHEC : '+e.message);toast(e.message)}pill();kbusy=false;kst();krun()};
 $('kte').onclick=async()=>{const L=mine();if(!L.length)return toast('Prenez d\'abord une photo : elle servira pour l\'essai.');await kask(L[0])};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch{toast('Copie impossible : sélectionnez le texte à la main.')}};
-$('kcl').onclick=()=>copy(klines.join('\n'),'Journal copié');$('cpu').onclick=()=>copy(location.href,'Adresse copiée');
+$('kse').onclick=()=>{const f=new FileReader();f.onload=()=>{$('svi').src=f.result;$('sv').showModal()};f.readAsDataURL(ksent)};$('kcl').onclick=()=>copy(klines.join('\n'),'Journal copié');$('cpu').onclick=()=>copy(location.href,'Adresse copiée');
 
 const act={async print(p){if(ble)return kask(p);if(apple&&!$('ph').open){$('ki').showModal();return}await sysPrint()},
  async send(p){await navigator.share({files:[new File([p.blob],fname(p),{type:'image/jpeg'})],title:'Votre photo du Photobooth',text:'Voici votre photo prise au Photobooth '+caption()+' !'})},
@@ -377,7 +379,7 @@ $('ay').onclick=()=>{askR?.(true);askR=null;$('ask').close()};$('an').onclick=()
 (async()=>{try{const d=(await navigator.bluetooth?.getDevices?.()||[]).find(x=>x.id===set.kodak);if(d&&!kdev){kdev=d;kauto=true;klog('Imprimante reprise : '+(d.name||'Kodak'));kst()}}catch{}})();
 const toneUi=()=>{$('ton').innerHTML=TONES.map((t,i)=>`<button class="ch" data-t="${i}" aria-pressed="${i===set.tone}">${t[0]}</button>`).join('')};
 $('ton').onclick=e=>{const b=e.target.closest('.ch');if(b){set.tone=+b.dataset.t;saveSet();toneUi()}};
-function options(){const e=ev();kst();toneUi();$('cres').textContent=set.cam?`Définition de la caméra : ${set.cam[0]} × ${set.cam[1]} points (idéal pour ce papier : 1240 × 1864).`:'';$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
+function options(){const e=ev();kst();toneUi();$('cres').textContent=set.cam?`Définition de la caméra : ${set.cam[0]} × ${set.cam[1]} points (papier : 1240 × 1864).`:'';$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
  $('evl').replaceChildren(...[...events].sort((a,b)=>b.at-a.at).map(x=>{const n=photos.filter(p=>p.event===x.id).length,d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');d.className='ev';b.textContent=x.name;s.textContent=`${n} photo${n>1?'s':''} · ${x===e?'en cours':'archivé'}`;b.append(s);d.append(b);const add=(t,f,c='')=>{const q=document.createElement('button');q.className='btn sm '+c;q.textContent=t;q.onclick=f;d.append(q)};add('Voir',()=>gal(x.id));
  if(x!==e){add('Reprendre',()=>{set.ev=x.id;saveSet();options()});add('Supprimer',async()=>{if(await askPin('Code parent requis pour supprimer')&&await ask(`Supprimer « ${x.name} » ?`,`${n} photo${n>1?'s seront supprimées':' sera supprimée'}. Cette action est définitive.`)){try{for(const p of photos.filter(p=>p.event===x.id))await del('photos',p.id);photos=photos.filter(p=>p.event!==x.id);await del('events',x.id);events=events.filter(y=>y!==x)}catch{toast('Suppression impossible.')}options()}},'d')}return d}));go('opt')}
 $('goOpt').onclick=async()=>{if(await askPin('Options : code parent'))options()};$('optX').onclick=()=>go('home');
