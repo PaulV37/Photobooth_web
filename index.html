@@ -109,7 +109,7 @@ dialog ul,dialog ol{padding-left:22px;margin:8px 0}dialog p{margin:10px 0}dialog
 <div class="card"><h3>Événement en cours</h3><label>Nom de l'événement<input id="evn" placeholder="Mariage de Julie et Marc"></label><label>Texte sur les photos<input id="evc" placeholder="Julie &amp; Marc"></label><p>Le texte apparaît sur les décors et sur l'écran d'accueil. S'il est vide, le nom de l'événement est utilisé.</p><div class="row"><button class="btn sm p" id="evs">Enregistrer</button><button class="btn sm" id="evw">Commencer un nouvel événement</button></div></div>
 <div class="card" id="arc"><h3>Tous les événements</h3><p>Les invités ne voient que les photos de l'événement en cours.</p><div id="evl"></div></div>
 <div class="card"><h3>Prise de vue</h3><b>Compte à rebours</b><div class="row" id="och" style="justify-content:start"></div><label class="sw"><input type="checkbox" id="mir">Garder l'effet miroir sur la photo finale</label><label class="sw"><input type="checkbox" id="awk">Empêcher la mise en veille de l'écran</label><button class="btn sm" id="fs">Plein écran</button></div>
-<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kcl">Copier le journal</button></div><p style="font-size:15px"><b>Liste vide ?</b> Fermez complètement l'app Kodak sur l'iPad et les téléphones, puis éteignez et rallumez l'imprimante. Dans la liste, choisissez le nom qui contient « Kodak ».</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
+<div class="card"><h3>Imprimante Kodak (Bluetooth)</h3><p id="kst"></p><div class="row"><button class="btn sm p" id="kco">Connecter la Kodak</button><button class="btn sm" id="kte">Tirage d'essai</button><button class="btn sm" id="kcl">Copier le journal</button></div><b>Correction du tirage</b><div class="row" id="ton" style="justify-content:start"></div><p style="font-size:15px">Éclaircit et rend plus net le papier. La photo enregistrée ne change pas.</p><p style="font-size:15px" id="cres"></p><p style="font-size:15px"><b>Liste vide ?</b> Fermez complètement l'app Kodak sur l'iPad et les téléphones, puis éteignez et rallumez l'imprimante. Dans la liste, choisissez le nom qui contient « Kodak ».</p><pre id="klog">Aucune impression pour l'instant.</pre></div>
 <div class="card"><h3>Code parent</h3><p>Il protège les Options et il est demandé à chaque suppression.</p><label>Nouveau code (4 chiffres)<input id="npin" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn sm p" id="pins">Changer le code</button></div>
 <p style="max-width:720px;font-size:15px" id="sto">Les photos restent sur cet appareil, dans ce navigateur. Elles ne sont envoyées nulle part sans votre action.</p></section>
 <dialog id="pin"><h3 id="pt">Options : code parent</h3><div id="dots"></div><div id="pad"></div><p id="pmsg" role="status"></p><div class="row"><button class="btn sm" id="pinX">Annuler</button></div></dialog>
@@ -134,7 +134,7 @@ const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(to
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- Réglages et stockage ---------- */
-const set={count:3,wide:false,pin:'1234',mirror:false,awake:true,ev:''};
+const set={count:3,wide:false,tone:1,pin:'1234',mirror:false,awake:true,ev:''};
 try{Object.assign(set,JSON.parse(localStorage.getItem('photobooth')||'{}'))}catch{}
 const saveSet=()=>{try{localStorage.setItem('photobooth',JSON.stringify(set))}catch{}};
 let db=null, photos=[], events=[];
@@ -188,7 +188,7 @@ const drawOv=()=>{const c=$('ov').getContext('2d');c.clearRect(0,0,W,H);c.save()
 
 function compose(src,sw,sh_,mirror){
  const k=document.createElement('canvas');k.width=W;k.height=H;const c=k.getContext('2d',{willReadFrequently:!!fl.bw}),s=Math.max(W/sw,H/sh_),w=sw*s,h=sh_*s;
- c.save();c.fillStyle='#000';c.fillRect(0,0,W,H);if(mirror){c.translate(W,0);c.scale(-1,1)}c.drawImage(src,(W-w)/2,(H-h)/2,w,h);c.restore();
+ c.imageSmoothingQuality='high';c.save();c.fillStyle='#000';c.fillRect(0,0,W,H);if(mirror){c.translate(W,0);c.scale(-1,1)}c.drawImage(src,(W-w)/2,(H-h)/2,w,h);c.restore();
  if(fl.bw){const d=c.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const v=((a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722)-128)*1.12+128;a[i]=a[i+1]=a[i+2]=v}c.putImageData(d,0,0)}
  c.save();fl.d?.(c,new Date());c.restore();return k}
 const blob=(k,q=.92)=>new Promise((r,j)=>k.toBlob(b=>b?r(b):j(new Error('image vide')),'image/jpeg',q));
@@ -244,7 +244,7 @@ async function shoot(){
  const v=$('vid');if(busy||opening||!stream||!v.videoWidth)return;busy=true;const my=job;$('time').hidden=true;
  for(let n=set.count;n>0;n--){$('cd').innerHTML=`<b>${n}</b><em>Souriez !</em>`;$('cd').hidden=false;await wait(1000);if(my!==job)return}
  $('cd').hidden=true;$('flash').className='on';
- try{const k=compose(v,v.videoWidth,v.videoHeight,set.mirror);await review(k);await wait(120);if(my===job)go('rev')}catch(e){toast('La photo n\'a pas pu être prise : '+e.message)}
+ try{set.cam=[v.videoWidth,v.videoHeight];saveSet();const k=compose(v,v.videoWidth,v.videoHeight,set.mirror);await review(k);await wait(120);if(my===job)go('rev')}catch(e){toast('La photo n\'a pas pu être prise : '+e.message)}
  $('flash').className='';busy=false}
 async function review(k){const t=document.createElement('canvas');t.width=400;t.height=600;t.getContext('2d').drawImage(k,0,0,400,600);cur={id:uid(),at:Date.now(),filter:fl.id,event:ev().id,blob:await blob(k),thumb:await blob(t,.85)};show('rimg',cur.blob)}
 const show=(id,b)=>{const el=$(id);if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(b);if(id==='simg'||id==='bimg')show('prt',b)};
@@ -295,10 +295,20 @@ async function kopen(){
 async function kread(k,ms=5000){const v=await limit(k.rx.readValue(),ms,'L\'imprimante ne répond plus.');if(v.byteLength<12)return null;const b=new Uint8Array(16);b.set(new Uint8Array(v.buffer,v.byteOffset,Math.min(16,v.byteLength)));return b}
 async function kwrite(k,b){for(let i=0;;i++)try{return k.tx.writeValueWithoutResponse?await k.tx.writeValueWithoutResponse(b):await k.tx.writeValue(b)}catch(e){if(i>=6||!k.d.gatt.connected)throw new Error('La connexion avec l\'imprimante a été coupée.');await wait(120)}}
 const kpaper=b=>{let n=b[0]>10?b[0]-10:b[0];n=n===4?6:n===6?4:n;return({6:{w:1280,h:1280,r:[0,0,1280,1280]},3:{w:896,h:896,r:[4,4,878,878]},2:{w:640,h:1024,r:[7,0,625,1000],turn:true}})[n%10]||{w:1240,h:1864,r:[15,12,1209,1817]}};
+/* Le papier assombrit et adoucit : on éclaircit les tons moyens et on renforce les contours, sur le tirage seulement. */
+const TONES=[['Aucune',1],['Clair',1.22],['Très clair',1.42]];
+function forPaper(c,w,h){
+ const g=(TONES[set.tone]||TONES[1])[1];if(g===1)return;
+ const D=c.getImageData(0,0,w,h),a=D.data,n=w*h,lut=new Uint8ClampedArray(256),L=new Float32Array(n),T=new Float32Array(n);
+ for(let i=0;i<256;i++)lut[i]=Math.round(255*(i/255)**(1/g));
+ for(let i=0,j=0;i<n;i++,j+=4){a[j]=lut[a[j]];a[j+1]=lut[a[j+1]];a[j+2]=lut[a[j+2]];L[i]=a[j]*.299+a[j+1]*.587+a[j+2]*.114}
+ for(let y=0;y<h;y++)for(let x=2,i=y*w+2;x<w-2;x++,i++)T[i]=(L[i-2]+L[i+2]+4*(L[i-1]+L[i+1])+6*L[i])/16;
+ for(let y=2;y<h-2;y++)for(let x=2,i=y*w+2;x<w-2;x++,i++){const d=L[i]-(T[i-2*w]+T[i+2*w]+4*(T[i-w]+T[i+w])+6*T[i])/16,m=Math.abs(d);if(m<1.5)continue;const q=Math.max(-28,Math.min(28,d*1.1)),j=i*4;a[j]+=q;a[j+1]+=q;a[j+2]+=q}
+ c.putImageData(D,0,0)}
 async function kjpeg(im,p){
- const k=document.createElement('canvas');k.width=p.w;k.height=p.h;const c=k.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,p.w,p.h);if(p.turn){c.translate(p.w,p.h);c.rotate(Math.PI)}
+ const k=document.createElement('canvas');k.width=p.w;k.height=p.h;const c=k.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.fillStyle='#fff';c.fillRect(0,0,p.w,p.h);if(p.turn){c.translate(p.w,p.h);c.rotate(Math.PI)}
  const fill=(x,y,w,h)=>{const q=Math.max(w/im.naturalWidth,h/im.naturalHeight),W=im.naturalWidth*q,H=im.naturalHeight*q;c.drawImage(im,x+(w-W)/2,y+(h-H)/2,W,H)};
- fill(0,0,p.w,p.h);c.beginPath();c.rect(...p.r);c.clip();fill(...p.r);
+ fill(0,0,p.w,p.h);c.beginPath();c.rect(...p.r);c.clip();fill(...p.r);forPaper(c,p.w,p.h);
  let b;for(let q=.9;q>.38;q-=.05){b=await blob(k,q);if(b.size<=1048576)break}
  const d=new Uint8Array(await b.arrayBuffer());if(d.length>=33792)return d;const e=new Uint8Array(33792);e.set(d);return e}
 const kerr=(a,b)=>new Error(`Le tirage n'est pas sorti : vérifiez le papier et la cartouche (codes ${a}/${b}).`);
@@ -365,7 +375,9 @@ $('ay').onclick=()=>{askR?.(true);askR=null;$('ask').close()};$('an').onclick=()
 /* ---------- Options ---------- */
 /* Imprimante déjà autorisée : on la reprend sans repasser par la liste. */
 (async()=>{try{const d=(await navigator.bluetooth?.getDevices?.()||[]).find(x=>x.id===set.kodak);if(d&&!kdev){kdev=d;kauto=true;klog('Imprimante reprise : '+(d.name||'Kodak'));kst()}}catch{}})();
-function options(){const e=ev();kst();$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
+const toneUi=()=>{$('ton').innerHTML=TONES.map((t,i)=>`<button class="ch" data-t="${i}" aria-pressed="${i===set.tone}">${t[0]}</button>`).join('')};
+$('ton').onclick=e=>{const b=e.target.closest('.ch');if(b){set.tone=+b.dataset.t;saveSet();toneUi()}};
+function options(){const e=ev();kst();toneUi();$('cres').textContent=set.cam?`Définition de la caméra : ${set.cam[0]} × ${set.cam[1]} points (idéal pour ce papier : 1240 × 1864).`:'';$('evn').value=e.name;$('evc').value=e.caption;$('mir').checked=set.mirror;$('awk').checked=set.awake;const oc=()=>choices('och',oc);oc();
  $('evl').replaceChildren(...[...events].sort((a,b)=>b.at-a.at).map(x=>{const n=photos.filter(p=>p.event===x.id).length,d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');d.className='ev';b.textContent=x.name;s.textContent=`${n} photo${n>1?'s':''} · ${x===e?'en cours':'archivé'}`;b.append(s);d.append(b);const add=(t,f,c='')=>{const q=document.createElement('button');q.className='btn sm '+c;q.textContent=t;q.onclick=f;d.append(q)};add('Voir',()=>gal(x.id));
  if(x!==e){add('Reprendre',()=>{set.ev=x.id;saveSet();options()});add('Supprimer',async()=>{if(await askPin('Code parent requis pour supprimer')&&await ask(`Supprimer « ${x.name} » ?`,`${n} photo${n>1?'s seront supprimées':' sera supprimée'}. Cette action est définitive.`)){try{for(const p of photos.filter(p=>p.event===x.id))await del('photos',p.id);photos=photos.filter(p=>p.event!==x.id);await del('events',x.id);events=events.filter(y=>y!==x)}catch{toast('Suppression impossible.')}options()}},'d')}return d}));go('opt')}
 $('goOpt').onclick=async()=>{if(await askPin('Options : code parent'))options()};$('optX').onclick=()=>go('home');
